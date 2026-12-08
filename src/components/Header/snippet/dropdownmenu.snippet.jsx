@@ -61,9 +61,11 @@ export function DropdownMenu({ isOpen, onLogout }) {
                         </div>
                     </div>
                     <div className={styles['dropdownMenu__list']}>
-                        <Link to={`/page/user/${user?._id}`} className={`${styles['dropdownMenu__Item']} link-reset`} onClick={closeMenu}>
-                            <UserRound size={18}/><span>Profile</span><ChevronRight size={15}/>
-                        </Link>
+                        {/^[a-f0-9]{24}$/i.test(String(user?._id ?? '')) && (
+                            <Link to={`/page/user/${user._id}`} className={`${styles['dropdownMenu__Item']} link-reset`} onClick={closeMenu}>
+                                <UserRound size={18}/><span>Profile</span><ChevronRight size={15}/>
+                            </Link>
+                        )}
                         {artist?._id && (
                             <Link to={`/page/artist/${artist._id}`} className={`${styles['dropdownMenu__Item']} link-reset`} onClick={closeMenu}>
                                 <Mic2 size={18}/><span>Artist Page</span><ChevronRight size={15}/>

@@ -1,12 +1,10 @@
-import { useState, useEffect } from "react";
-import { login, logout, checkAuth, register } from "../services/auth.service"
+import { login, logout, register } from "../services/auth.service"
 import { useDispatch, useSelector } from "react-redux";
 import { setAuthenticated } from "../lib/redux/data/dataSlice";
 import { isValidEmail, isValidPassword, isValidUserName } from "../lib/regexp";
 
 import { useMessage } from "./global/useMessage";
 import { useNavigate } from "react-router-dom";
-import { setAuthView } from "../lib/redux/pages/viewSlice";
 
 export function useAuth() {
   const dispatch = useDispatch();
@@ -26,10 +24,11 @@ export function useAuth() {
   };
 
   const handleLogin = async (data) => {
-    // if (!isValidPassword(data.password) || !isValidEmail(data.email)) {
-    //     setMessage({ error: "All fields are required" });
-    //     return;
-    // }
+    setMessage({ success: "", error: "" });
+    if (!data.password || !isValidEmail(data.email)) {
+        setMessage({ error: "Enter a valid email and password." });
+        return;
+    }
 
     try {
       const response = await login(data.email, data.password);
@@ -38,13 +37,13 @@ export function useAuth() {
       navigate('/')
     } catch (error) {
       setMessage({ error: error.message });
-      console.error(error.response?.data || error);
     }
   };
 
   const handleRegistration = async (data) => {
+    setMessage({ success: "", error: "" });
     if (!isValidPassword(data.password) || !isValidEmail(data.email) || !isValidUserName(data.userName)) {
-        setMessage({ error: "All fields are required" });
+        setMessage({ error: "Check your email, username and password requirements." });
         return;
     }
     if (data.password !== data.passwordConfirm) {
@@ -53,13 +52,10 @@ export function useAuth() {
     }
 
     try {
-        const response = await register(data.userName, data.email, data.password);
-        setMessage({ success: response.message || "Registration successful!" });
-        setTimeout(() => {
-          navigate('/login')
-        }, 2000);
+        await register(data.userName, data.email, data.password);
+        navigate('/login', { replace: true, state: { registrationSuccess: "Account created. You can now log in." } });
     } catch (error) {
-        const errorMessage = error.response?.data?.message || "Error during registration";
+        const errorMessage = error.response?.data?.message || error.message || "Error during registration";
         setMessage({ error: errorMessage, success: "" });
     }
   };

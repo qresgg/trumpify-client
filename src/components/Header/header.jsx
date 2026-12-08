@@ -56,14 +56,6 @@ export function Header () {
                     <Home size={21}/>
                 </Link>
                 <SearchBar/>
-                <div className={styles['navBar__actions']}>
-                    <Link to="create/song" className={`${styles['navBar__action']} ${!artist?._id ? styles['navBar__action--inactive'] : ''} link-reset`} title="New Song">
-                        <Music2 size={17}/><span>New Song</span>
-                    </Link>
-                    <Link to="create/album" className={`${styles['navBar__action']} ${!artist?._id ? styles['navBar__action--inactive'] : ''} link-reset`} title="New Album">
-                        <Disc3 size={17}/><span>New Album</span>
-                    </Link>
-                </div>
             </div>
             <div className={styles['userBar']}>
                 <div className={styles['userBar__dropMenu']}>

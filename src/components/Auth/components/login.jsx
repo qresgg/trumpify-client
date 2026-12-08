@@ -1,79 +1,48 @@
-import styles from './login.module.scss'
+import styles from '../auth.module.scss';
 import { useForm } from 'react-hook-form';
 import { useState } from 'react';
 import { useAuth } from '../../../hooks/useAuth';
-import { Link } from 'react-router-dom';
-import InputField from '../../../pages/Create/shared/inputField';
+import { Link, useLocation } from 'react-router-dom';
+import { ArrowRight, Eye, EyeOff, Loader2, Mail, LockKeyhole, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { isValidEmail } from '../../../lib/regexp';
 
-export default function Login () {
-    const { register, handleSubmit, formState: { errors }} = useForm();
+export default function Login() {
+    const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({ defaultValues: { email: '', password: '' } });
     const { handleLogin, message } = useAuth();
-    const [isAdClosed, setIsAdClosed] = useState(false);
-    const [visibility, setVisibility] = useState({
-        input1: false,
-        input2: false,
-    });
-
-    const toggleVisibility = (inputName) => {
-        setVisibility((prev) => ({
-            ...prev,
-            [inputName]: !prev[inputName]
-        }));
-    }
+    const { state } = useLocation();
+    const [visible, setVisible] = useState(false);
+    const success = message?.success || (!message?.error && state?.registrationSuccess);
 
     return (
-        <div className={styles['login']}>
-            <div className={styles['login__container']}>
-                <div className={styles['login__logo']}></div>
-                <div className={styles['login__upperContainer']}>
-                    <form onSubmit={handleSubmit(handleLogin)}>
-                        {message?.error && <p className='error'>{message?.error}</p>}
-                        {message?.success && <p className='success'>{message?.success}</p>}
-                        <div className={styles['login__section']}>Log in</div>
-                        <InputField 
-                            label={'Email'}
-                            className={styles['login__input']}
-                            register={register}
-                            name={'email'}
-                            errors={errors}
-                        />
-                        <div className={styles['login__input']}>
-                            <label>Password</label>
-                            <input {...register('password')} type={visibility.input1 ? "text" : "password"} required id='input1'/>
-                            <div className={styles['password__showButton']}
-                                 onMouseEnter={() => toggleVisibility('input1')}
-                                 onMouseLeave={() => toggleVisibility('input1')}
-                                 onTouchStart={() => toggleVisibility('input1')}
-                                 onTouchEnd={() => toggleVisibility('input1')}
-                            >{visibility.input1 ? 'Hide' : 'Show'}</div>
-                            {errors.password && <p className='error'>{errors.password.message}</p>}
-                        </div>
-                        <div className={styles['login__submitButton']}>
-                            <button type="submit">Login</button>
-                        </div>
-                    </form>
-                </div>
-                <div className={styles['login__middleContainer']}>
-                    {/* <div className={styles['links}></div> */}
-                    {/* <div className={styles['breakline']}></div> */}
-                    <div className={styles['toRegister']}>
-                        <div className={styles['toRegister__text']}>Don't have an account?</div>
-                        <Link to="/register" className="link-reset">
-                            <div className={styles['toRegister__button']}>Sign up</div>
-                        </Link>
+        <div className={styles['auth__content']}>
+            <header className={styles['auth__heading']}>
+                <span>WELCOME BACK</span>
+                <h1>Log in to Trumpify.</h1>
+                <p>Your favorite music is waiting for you.</p>
+            </header>
+            {message?.error && <div className={styles['auth__error']} role="alert"><AlertCircle size={18} />{message.error}</div>}
+            {success && <div className={styles['auth__success']} role="status"><CheckCircle2 size={18} />{success}</div>}
+            <form className={styles['auth__form']} onSubmit={handleSubmit(handleLogin)} noValidate>
+                <div className={styles['auth__field']}>
+                    <label htmlFor="login-email">Email address</label>
+                    <div className={styles['auth__input']}>
+                        <Mail size={19} aria-hidden="true" />
+                        <input id="login-email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="you@example.com" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'login-email-error' : undefined} {...register('email', { required: 'Enter your email address.', setValueAs: value => value.trim(), validate: value => isValidEmail(value) || 'Enter a valid email address.' })} />
                     </div>
+                    {errors.email && <p id="login-email-error" className={styles['auth__field-error']}>{errors.email.message}</p>}
                 </div>
-                <div className={styles['login__lowerContainer']}>
-                    {!isAdClosed && (
-                        <div className={styles['ad']}>
-                            <div className={styles['ad__container']}>
-                                <div className={styles['ad__header']}>advertisement</div>
-                                <div className={styles['ad__remove']} onClick={() => setIsAdClosed(!isAdClosed)}>X</div>
-                            </div>
-                        </div>
-                    ) }
+                <div className={styles['auth__field']}>
+                    <label htmlFor="login-password">Password</label>
+                    <div className={styles['auth__input']}>
+                        <LockKeyhole size={19} aria-hidden="true" />
+                        <input id="login-password" type={visible ? 'text' : 'password'} autoComplete="current-password" placeholder="Enter your password" aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? 'login-password-error' : undefined} {...register('password', { required: 'Enter your password.' })} />
+                        <button type="button" className={styles['auth__visibility']} aria-label={visible ? 'Hide password' : 'Show password'} aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={19} /> : <Eye size={19} />}</button>
+                    </div>
+                    {errors.password && <p id="login-password-error" className={styles['auth__field-error']}>{errors.password.message}</p>}
                 </div>
-            </div>
+                <button className={styles['auth__submit']} type="submit" disabled={isSubmitting}>{isSubmitting ? <>Logging in… <Loader2 className={styles['auth__spinner']} size={19} /></> : <>Log in <ArrowRight size={19} /></>}</button>
+            </form>
+            <p className={styles['auth__switch']}>New to Trumpify? <Link to="/register">Create an account</Link></p>
         </div>
-    )
+    );
 }
