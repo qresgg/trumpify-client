@@ -53,6 +53,9 @@ const dataSlice = createSlice({
       setDeviceType: (state, action) => {
         state.device.type = action.payload;
       },
+    setLikedSongsCount: (state, action) => {
+      state.user.user_likedSongsCount = action.payload;
+    },
   },
 });
 
@@ -61,6 +64,7 @@ export const { setData,
     setAvatarUrl,
     setAuthenticated,
     setDeviceType,
-    setLib
+    setLib,
+    setLikedSongsCount
 } = dataSlice.actions;
 export default dataSlice.reducer;

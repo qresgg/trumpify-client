@@ -1,4 +1,5 @@
 import { likeSong, unLikeSong } from '../../../services/user.service';
+import { setLikedSongsCount } from '../data/dataSlice';
 
 import {
     setSongLike,
@@ -27,23 +28,9 @@ export const toggleSongLike = (songId, initLike) =>
             isLiked: !prevLiked
         }));
 
-        try {
-            if (prevLiked) {
-                await unLikeSong(songId);
-            } else {
-                await likeSong(songId);
-            }
-        } catch (error) {
-            dispatch(setSongLike({
-                songId,
-                isLiked: prevLiked
-            }));
+        const response = prevLiked
+            ? await unLikeSong(songId)
+            : await likeSong(songId);
 
-            console.error('Like error:', error);
-        } finally {
-            dispatch(setSongLikeLoading({
-                songId,
-                isLoading: false
-            }));
-        }
+        dispatch(setLikedSongsCount(response.likedSongs));
     };
