@@ -3,6 +3,7 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/spotify.iml" filepath="$PROJECT_DIR$/.idea/spotify.iml" />
+      <module fileurl="file://$PROJECT_DIR$/../trumpify-api/.idea/trumpify-api.iml" filepath="$PROJECT_DIR$/../trumpify-api/.idea/trumpify-api.iml" />
     </modules>
   </component>
 </project>

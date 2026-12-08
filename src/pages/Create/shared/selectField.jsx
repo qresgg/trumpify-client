@@ -1,15 +1,18 @@
 import useRegions from "../../../hooks/global/meta/useRegions";
-import InputField from "./inputField";
-import { customOptionCountry, customSingleValueCountry, customTheme } from './func/customRenderItem';
+import {
+    customOptionCountry,
+    customSingleValueCountry
+} from './func/customRenderItem';
 import { customSelectStyles } from "./func/customStyles";
 import { Controller } from "react-hook-form";
 import Select from 'react-select';
 
 export default function SelectField({
-	required = null,
-	name,
-    control
-}){
+                                        required = null,
+                                        name,
+                                        control,
+                                        inputId = undefined
+                                    }) {
     const { regions, loading: regionsLoading, error: regionsError } = useRegions();
 
     return (
@@ -22,14 +25,15 @@ export default function SelectField({
                 <Controller
                     control={control}
                     name={name}
-                    rules={{ required: required }}
+                    rules={{ required }}
                     render={({ field }) => (
                         <Select
-                            menuPlacement="auto"
+                            menuPlacement="top"
+                            maxMenuHeight={250}
+                            inputId={inputId}
                             classNamePrefix="customSelect"
-                            className='customSelect'
                             value={field.value}
-                            onChange={(selectedOption) => field.onChange(selectedOption)}
+                            onChange={field.onChange}
                             options={regions}
                             components={{
                                 Option: customOptionCountry,
@@ -43,5 +47,5 @@ export default function SelectField({
                 />
             )}
         </>
-    )
+    );
 }

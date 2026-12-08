@@ -1,114 +1,223 @@
-@use '../../../style/mixins/scrollbar.module';
-@import '../../../style/global/variables';
+@use '../../../style/global/variables' as global;
+@use '../../../style/mixins/scrollbar.module' as scrollbar;
 
 .profile{
     width: 100%;
-    overflow-y: scroll;
-    background-color: #121212;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    color: white;
+    background: #0e100f;
+    @include scrollbar.scrollbar(6px);
+
+    &__container{
+        width: 100%;
+        max-width: 1120px;
+        box-sizing: border-box;
+        padding: 24px;
+        margin: 0 auto;
+    }
 
     &__title{
-        width: 100%;
-        height: 450px;
-        padding: 16px;
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        min-height: 280px;
+        padding: 36px;
+        display: flex;
+        align-items: center;
         box-sizing: border-box;
+        border: 1px solid #2c4536;
+        border-radius: 22px;
+        background: radial-gradient(ellipse at 85% 0%, #28543a 0%, transparent 66%), linear-gradient(135deg, #192c20, #141a17 60%, #141716);
+    }
+
+    &__decoration{
+        position: absolute;
+        z-index: -1;
+        right: -45px;
+        top: -70px;
+        color: #70db95;
+        opacity: 0.10;
+        pointer-events: none;
+        transform: rotate(-18deg);
+        svg{ width: 340px; height: 340px; stroke-width: 0.65; }
     }
 
     &__addition{
-        height: calc(300px - 32px);
         display: flex;
-        gap: 16px;
-        align-items: end;
-        cursor: pointer;
+        align-items: center;
+        gap: 28px;
+        width: 100%;
+        min-width: 0;
+    }
+
+    &__avatar{
+        position: relative;
+        flex-shrink: 0;
+        width: clamp(112px, 18vw, 184px);
+        aspect-ratio: 1;
     }
 
     &__userImage{
-        height: 210px;
-        width: 210px;
-        min-width: 210px;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
         border-radius: 50%;
-        box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+        border: 3px solid rgba(255, 255, 255, 0.15);
+        box-sizing: border-box;
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+        background: linear-gradient(145deg, #416c50, #182d20);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        img{ width: 100%; height: 100%; object-fit: cover; }
+        span{ font-size: clamp(42px, 7vw, 72px); font-weight: 750; color: #d9f5e2; }
+    }
+
+    &__avatarEdit{
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        border: 3px solid #192c20;
+        border-radius: 50%;
+        background: global.$additional-color;
+        color: #07140c;
+        display: grid;
+        place-items: center;
+        transition: transform 0.18s, background 0.18s;
+        &:hover{ transform: scale(1.06); background: #43e77e; }
     }
 
     &__info{
+        flex: 1;
+        min-width: 0;
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        color: white;
-        width: 80%;
-
+        gap: 10px;
         &Label{
-            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: #86e5a5;
+            font-size: 11px;
         }
         &Name{
-            display: -webkit-box;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            text-indent: -5px;
-            line-height: 90px;
-            font-size: 72px;
-            font-weight: bold;
-            overflow: hidden;
-            -webkit-line-clamp: 1;
-            line-clamp: 1;
+            margin: 0;
+            text-align: left;
+            font-size: clamp(32px, 5vw, 64px);
+            line-height: 1.07;
+            letter-spacing: -0.04em;
+            font-weight: 800;
             overflow-wrap: anywhere;
-            white-space: normal;
         }
-        &PlaylistsCount{
-            opacity: 0.7;
-            font-weight: bold;
+        &Description{ color: #b3c2b8; font-size: 14px; line-height: 1.45; }
+    }
+
+    &__actions{
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-top: 12px;
+    }
+
+    &__edit, &__settings{
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 10px 16px;
+        box-sizing: border-box;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background 0.2s, transform 0.2s, border-color 0.2s;
+        &:hover{ transform: translateY(-1px); }
+    }
+    &__edit{ background: global.$additional-color; color: #07140c; &:hover{ background: #43e77e; } }
+    &__settings{ color: #e5eae6; border-color: #46564b; background: rgba(255,255,255,0.05); &:hover{ background: #34423a; } }
+
+    &__statistic{ margin-top: 30px; }
+    &__sectionTitle{
+        margin-bottom: 16px;
+        h2{ font-size: 22px; font-weight: 750; margin: 0 0 4px; }
+        p{ color: #9ca7a0; font-size: 13px; }
+    }
+    &__cards{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+    &__card{
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px;
+        min-width: 0;
+        border: 1px solid #29332d;
+        border-radius: 15px;
+        background: #171c19;
+        color: #e9efeb;
+        text-decoration: none;
+        transition: transform 0.2s, background 0.2s, border-color 0.2s;
+        &:hover{ background: #202c24; border-color: #40674c; transform: translateY(-2px); }
+        > svg{ flex-shrink: 0; color: #9eada3; }
+        &Icon{
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            width: 54px;
+            height: 54px;
+            border-radius: 12px;
+            background: #263e2d;
+            color: #83e5a4;
+            &--liked{ background: linear-gradient(135deg, #216142, #254435); color: #c0f7ce; }
+        }
+        &Info{
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            strong, span{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            strong{ font-size: 15px; font-weight: 700; }
+            span{ font-size: 12px; color: #a4b1a8; }
         }
     }
+    &__empty{
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        min-height: 280px;
+        padding: 20px;
+        p{ color: #a4b1a8; }
+        button{ display: flex; align-items: center; gap: 8px; border-radius: 12px; padding: 10px 16px; }
+    }
+    button:focus-visible, a:focus-visible{ outline: 2px solid #80efa6; outline-offset: 3px; }
 
-    &__statistic{
-        position: relative;
-        top: -150px;
-        height: 45%;
-        background: #1212124b;
-        backdrop-filter: blur(40px);
+    @media (max-width: 650px){
+        &__container{ padding: 16px; }
+        &__title{ min-height: 0; padding: 26px 20px; }
+        &__addition{ flex-direction: column; align-items: center; gap: 20px; text-align: center; }
+        &__avatar{ width: 132px; }
+        &__info{ align-items: center; width: 100%; }
+        &__infoName{ font-size: clamp(28px, 8vw, 40px); text-align: center; }
+        &__actions{ justify-content: center; width: 100%; }
+        &__decoration{ right: -92px; top: -50px; svg{ width: 260px; height: 260px; } }
+        &__statistic{ margin-top: 24px; }
     }
-
-    &__icon{
-        background-size: cover;
-        background-repeat: no-repeat;
-        border-radius: 50%;
-        height: 100%;
-        width: 100%;
-        &:hover{
-            border: none;
-        }
+    @media (prefers-reduced-motion: reduce){
+        button, a{ transition: none; }
     }
-
-    @include scrollbar.scrollbar;
-}
-
-// MOBILE
-@media(max-width: $mobile_width){
-  .profile{
-    &__userImage{
-      height: 120px;
-      width: 120px;
-      min-width: 120px;
-    }
-    &__addition{
-      height: 200px;
-    }
-    &__title{
-      height: 400px;
-    }
-    &__info{
-      height: 120px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-
-      &Name{
-        font-size: 1.5rem;
-        text-indent: 0;
-        line-height: normal;
-      }
-      &Label{
-        display: none;
-      }
-    }
-  }
 }

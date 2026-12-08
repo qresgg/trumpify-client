@@ -10,11 +10,13 @@ export default function InputField({
 	type = "text",
 	errors,
 	component = null,
-	className = null
+	className = null,
+	id = undefined,
+	placeholder = undefined
 }){
 	return (
 		<div className={className ? className : "w-full flex flex-col gap-2 font-bold text-xs"}>
-			<label className="f-bold">
+			<label className="f-bold" htmlFor={id}>
 				<p>{label}</p>
 				{required && <p className={'error'} title="required">*</p>}
 			</label>
@@ -27,6 +29,8 @@ export default function InputField({
 						...(pattern && { pattern })
 					})}
 					name={name}
+					id={id}
+					placeholder={placeholder}
 					className="tarea"
 				/>
 			) : (
@@ -37,6 +41,8 @@ export default function InputField({
 					})}
 					type={type}
 					name={name}
+					id={id}
+					placeholder={placeholder}
 					className="p-2 h-8"
 				/>
 			)}

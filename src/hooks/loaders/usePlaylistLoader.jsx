@@ -1,42 +1,42 @@
-import { useEffect, useState } from "react";
-import {fetchAlbumById} from "../../services/api.service";
-import {fetchLikedCollectionById} from "../../services/api.service";
-import {useMusicActions} from "../global/useMusicActions";
-import {useLikeAlbum} from "../global/actions/useLikeAlbum";
+import { useEffect, useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { fetchAlbumById, fetchLikedCollectionById } from '../../services/api.service';
+import { musicPlayer } from '../../lib/redux/music/musicState';
 
 export const usePlaylistLoader = (id, type) => {
-    const [loading, setLoading] = useState(true);
-    const musicPlayer = useMusicActions();
-    const [playlist, setPlaylist] = useState([]);
-    const [likeInit, setLikeInit] = useState(false);
-
-    const { isLiked, isLoading, toggleLike } = useLikeAlbum(
-        id,
-        likeInit
-    );
+    const dispatch = useDispatch();
+    const [attempt, setAttempt] = useState(0);
+    const requestKey = `${type}:${id}:${attempt}`;
+    const [result, setResult] = useState(null);
 
     useEffect(() => {
+        let cancelled = false;
         const load = async () => {
-            setLoading(true);
             try {
-                const res =
-                    type === "default"
-                        ? await fetchAlbumById(id)
-                        : await fetchLikedCollectionById(id);
-                console.log(res)
-                if (res){
-                    setLikeInit(true);
-                    musicPlayer.selectPlaylist(res);
-                    setPlaylist(musicPlayer.res);
+                const response = type === 'default'
+                    ? await fetchAlbumById(id)
+                    : await fetchLikedCollectionById(id);
+                if (!response?._id || !Array.isArray(response.songs)) {
+                    throw new Error('Invalid playlist response');
                 }
-            } catch (e) {
-                console.error("Playlist load failed", e);
-            } finally {
-                setLoading(false);
+                if (cancelled) return;
+                setResult({ key: requestKey, playlist: response, error: null });
+                dispatch(musicPlayer.selectPlaylist(response));
+            } catch (error) {
+                if (cancelled) return;
+                console.error('Playlist load failed:', error);
+                setResult({ key: requestKey, playlist: null, error });
             }
         };
         load();
-    }, [id, type]);
+        return () => { cancelled = true; };
+    }, [id, type, requestKey, dispatch]);
 
-    return { loading, playlist, isLiked, isLoading, toggleLike };
+    const current = result?.key === requestKey ? result : null;
+    return {
+        loading: !current,
+        playlist: current?.playlist ?? null,
+        error: current?.error ?? null,
+        reload: () => setAttempt(value => value + 1)
+    };
 };

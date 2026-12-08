@@ -1,58 +1,92 @@
 import React from 'react';
-import styles from '../../ArtistCreatePage.module.scss';
+import { components } from 'react-select';
+
+const flagStyle = {
+    width: 20,
+    height: 14,
+    objectFit: 'cover',
+    borderRadius: 2,
+    flexShrink: 0,
+};
+
+const rowStyle = {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 10,
+    minWidth: 0,
+};
+
+const textStyle = {
+    fontSize: 14,
+    fontWeight: 600,
+    color: '#ffffff',
+    whiteSpace: 'nowrap',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+};
+
+const optionTextStyle = {
+    ...textStyle,
+    color: 'inherit',
+};
 
 const customOptionCountry = (props) => {
-    const { data, innerRef, innerProps } = props;
+    const { data } = props;
+
     return (
-        <div ref={innerRef} {...innerProps} className='p-2 text-xs cursor-pointer font-bold hover:bg-selectedColor flex'>
-            <img src={`https://flagcdn.com/16x12/${data.code.toLowerCase()}.png`} alt={data.country} width={20} style={{ marginRight: 8 }} />
-            <span>{data.country}</span>
-        </div>
-    )
-}
-const customSingleValueCountry = ({ data }) => {
-    return (
-        <div className='text-xs font-bold flex'>
-            <img
-                src={`https://flagcdn.com/16x12/${data.code.toLowerCase()}.png`}
-                alt={data.country}
-                width={20}
-                style={{ marginRight: 8 }}
-            />
-            <span className='text-white'>{data.country}</span>
-        </div>
+        <components.Option {...props}>
+            <div style={rowStyle}>
+                <img
+                    src={`https://flagcdn.com/16x12/${data.code.toLowerCase()}.png`}
+                    alt={data.country}
+                    style={flagStyle}
+                />
+                <span style={optionTextStyle}>{data.country}</span>
+            </div>
+        </components.Option>
     );
 };
+
+const customSingleValueCountry = (props) => {
+    const { data } = props;
+
+    return (
+        <components.SingleValue {...props}>
+            <div style={rowStyle}>
+                <img
+                    src={`https://flagcdn.com/16x12/${data.code.toLowerCase()}.png`}
+                    alt={data.country}
+                    style={flagStyle}
+                />
+                <span style={textStyle}>{data.country}</span>
+            </div>
+        </components.SingleValue>
+    );
+};
+
 const customOptionGenre = (props) => {
-    const { data, innerRef, innerProps } = props;
+    const { data } = props;
+
     return (
-        <div ref={innerRef} {...innerProps} className='p-2 text-xs cursor-pointer font-bold hover:bg-selectedColor flex'>
-            <span>{data.name}</span>
-        </div>
-    )
-}
-const customSingleValueGenre = ({ data }) => {
-    return (
-        <div className='text-xs font-bold flex'>
-            <span>{data.name}</span>
-        </div>
+        <components.Option {...props}>
+            <span style={optionTextStyle}>{data.name}</span>
+        </components.Option>
     );
 };
-const customTheme = (theme) => ({
-    ...theme,
-    colors: {
-        ...theme.colors,
-        primary25: 'orange',
-        primary: 'white',
-        neutral0: 'black'
-    },
-});
 
-export { 
-    customOptionCountry, 
+const customSingleValueGenre = (props) => {
+    const { data } = props;
+
+    return (
+        <components.SingleValue {...props}>
+            <span style={textStyle}>{data.name}</span>
+        </components.SingleValue>
+    );
+};
+
+export {
+    customOptionCountry,
     customOptionGenre,
-
-    customSingleValueCountry, 
+    customSingleValueCountry,
     customSingleValueGenre,
-
-    customTheme };
+};

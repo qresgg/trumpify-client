@@ -1,5 +1,5 @@
 import { fetchUserDataMy } from "../../../services/user.service";
-import { createArtist } from "../../../services/artist/artistService";
+import { createArtist } from "../../../services/artist.service";
 
 export const artistHandler = (dispatch, setMessage, reset, setReduxData) => {
     const handlePasswordValidation = (data) => {

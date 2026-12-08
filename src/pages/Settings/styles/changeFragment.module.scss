@@ -1,55 +1,41 @@
-@import '../../../style/global/collection.module';
-
 .container{
-    background-color: #121212;
-    width: 100%;
-    border-radius: 10px;
+    margin: 0 16px 16px;
+    min-width: 0;
+    padding: 18px;
     box-sizing: border-box;
-    padding: 16px;
-    transition: 0.4s all;
-
-    &__main{
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-    }
-
-    &__input{
-        display: flex;
-        box-sizing: border-box;
-        justify-content: center;
-        gap: 16px;
-    }
-    &__item{
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-
-        label{
-            font-size: 12px;
-            font-weight: bold;
+    background: #101613;
+    border: 1px solid #304136;
+    border-radius: 12px;
+    color: #f4f6f4;
+    h3{ font-size: 16px; margin: 0 0 6px; }
+    p{ display: block; font-size: 13px; line-height: 1.5; color: #a6b0a9; }
+    form{ display: flex; flex-direction: column; gap: 14px; margin-top: 16px; min-width: 0; }
+    &__fields{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; padding: 0; margin: 0; border: 0; }
+    &__item{ display: flex; flex-direction: column; gap: 7px; min-width: 0;
+        label{ font-size: 13px; font-weight: 650; }
+        input{ width: 100%; min-width: 0; height: 44px; box-sizing: border-box; padding: 10px 12px; border: 1px solid #3a4940; border-radius: 9px; background: #1a211c; color: white; font: inherit; font-size: 14px; outline: none;
+            &::placeholder{ color: #839188; }
+            &:focus{ border-color: #1ed760; }
+            &[aria-invalid='true']{ border-color: #e58484; }
+            &:disabled{ opacity: .65; }
         }
     }
-    &__showButton{
-        cursor: pointer;
-        position: absolute;
-        display: flex;
-        justify-content: center;
-        height: 40px;
-        width: fit-content;
-        font-size: 13px;
-        right: 16px;
-        top: 20px;
-        box-sizing: border-box;
-        opacity: 0.7;
-
-        &:hover{
-            text-decoration: underline;
+    &__password{ position: relative; min-width: 0; input{ padding-right: 42px; } }
+    &__showButton{ position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; min-width: 34px; display: grid; place-items: center; padding: 0; margin: 0; border: 0; border-radius: 7px; background: transparent; color: #a6b0a9; cursor: pointer; line-height: 1;
+        &:hover:not(:disabled){ color: white; background: #304136; }
+        &:focus-visible{ outline: 2px solid #1ed760; }
+    }
+    &__actions{ display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+        button{ min-height: 39px; box-sizing: border-box; padding: 9px 15px; margin: 0; border: 1px solid #435449; border-radius: 9px; background: #222c25; color: white; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; transition: background .18s;
+            &:hover:not(:disabled){ background: #34463a; }
+            &:focus-visible{ outline: 2px solid #1ed760; outline-offset: 2px; }
+            &:disabled{ opacity: .55; cursor: not-allowed; }
         }
+        .container__submit{ color: #07190d; background: #1ed760; border-color: #1ed760; &:hover:not(:disabled){ background: #49e47e; } }
     }
-    &__submitButton{
-        display: flex;
-        justify-content: center;
-    }
+    &__error, &__success{ display: block; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+    &__error{ color: #f3a0a0; }
+    &__success{ color: #8ce5a7; }
 }
+@container (max-width: 550px){ .container{ margin: 0 10px 10px; padding: 13px; &__fields{ grid-template-columns: minmax(0, 1fr); } } }
+@container (max-width: 320px){ .container__actions button{ flex: 1 1 100%; } }

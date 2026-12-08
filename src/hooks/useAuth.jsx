@@ -26,10 +26,10 @@ export function useAuth() {
   };
 
   const handleLogin = async (data) => {
-    if (!isValidPassword(data.password) || !isValidEmail(data.email)) {
-        setMessage({ error: "All fields are required" });
-        return;
-    }
+    // if (!isValidPassword(data.password) || !isValidEmail(data.email)) {
+    //     setMessage({ error: "All fields are required" });
+    //     return;
+    // }
 
     try {
       const response = await login(data.email, data.password);

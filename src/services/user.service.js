@@ -28,6 +28,7 @@ const userPreset = async ({
 // export const fetchLikedCollectionMy = async () => userPreset("get", "getLibraryCollection");
 export const fetchUserDataMy = async () => userPreset({ method: "get", endpoint: "getUser" });
 export const fetchUserDataById = async (id) => userPreset({ method: 'get', endpoint: "getUser", id: id });
+export const fetchIsLikedSongById = async (id) => userPreset({ method: 'get', endpoint: "getIsLikedSong", id: id });
 
 // PUT
 export const likeSong = async (id) => userPreset({ method: 'put', endpoint: "likeSong", id: id });

@@ -53,9 +53,16 @@ export const basicRequestUnsecured = async ({ method, route, endpoint, id = null
     try {
         console.log(config)
         const response = await axios.request(config);
+        console.log(response, 'response')
         return response.data;
     } catch (error) {
-        throw new Error(error?.response?.data?.error || 'Failed to fetch');
+        console.error('MESSAGE:', error.message);
+        console.error('CODE:', error.code);
+        console.error('URL:', error.config?.url);
+        console.error('RESPONSE:', error.response);
+        console.error('REQUEST:', error.request);
+
+        throw error;
     }
 }
 

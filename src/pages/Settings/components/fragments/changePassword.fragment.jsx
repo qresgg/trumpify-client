@@ -1,89 +1,64 @@
 import styles from '../../styles/changeFragment.module.scss';
-import { useSelector } from 'react-redux';
-import { useState, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { isValidPassword } from '../../../../lib/regexp';
 import { useForm } from 'react-hook-form';
 import { useMessage } from '../../../../hooks/global/useMessage';
-import { AnimatePresence, motion } from 'framer-motion';
+import { Eye, EyeOff } from 'lucide-react';
+import { changePassword } from '../../util/accountSettings.service';
 
-import { changePassword } from '../../../../services/user.service';
-
-export function ChangePassword() {
-    const { register, handleSubmit, formState: { errors }} = useForm();
+export function ChangePassword({ onCancel, onSaving }) {
+    const { register, handleSubmit, reset, getValues, formState: { errors, isSubmitting } } = useForm();
     const { message, setMessage } = useMessage();
-
-    const [visibility, setVisibility] = useState({
-        input1: false,
-        input2: false,
-    });
+    const [visibility, setVisibility] = useState({ password: false, passwordConfirm: false });
+    const inFlight = useRef(false);
+    const toggleVisibility = name => setVisibility(prev => ({ ...prev, [name]: !prev[name] }));
 
     const change = async (data) => {
-        if (!isValidPassword(data.password) || !isValidPassword(data.passwordConfirm)) {
-            setMessage({ message: "Invalid password format"});
-            return;
-        }
-
-        if (data.password !== data.passwordConfirm) {
-            setMessage({ message: "Passwords do not match."});
-            return;
-        }
-
+        if (inFlight.current) return;
+        inFlight.current = true;
+        onSaving?.(true);
+        setMessage({});
         try {
-            console.log(data)
-            const res = await changePassword(data);
-            setMessage({ success: res?.message || 'Password has been successfully updated'});
+            const res = await changePassword({ password: data.password, passwordConfirm: data.passwordConfirm });
+            reset();
+            setVisibility({ password: false, passwordConfirm: false });
+            setMessage({ success: res?.message || 'Password has been successfully updated' });
         } catch (error) {
-            setMessage({ error: "Error during login"});
-            console.error(error.response ? error.response.data : error);
+            setMessage({ error: error.message || 'Unable to change password' });
+        } finally {
+            inFlight.current = false;
+            onSaving?.(false);
         }
     };
+    const fields = [
+        { name: 'password', label: 'New password', rules: { required: 'Password is required', validate: value => isValidPassword(value) || 'Use at least 8 characters, an uppercase letter, a number and a symbol' } },
+        { name: 'passwordConfirm', label: 'Confirm new password', rules: { required: 'Confirm your password', validate: value => value === getValues('password') || 'Passwords do not match' } }
+    ];
 
-    const toggleVisibility = (inputName) => {
-        setVisibility((prev) => ({
-            ...prev,
-            [inputName]: !prev[inputName]
-        }));
-    }
-    
     return (
-        <AnimatePresence>
-            <motion.div key="password"
-                initial={{ height: 0, opacity: 0, y: '-100px'}}
-                animate={{ height: "auto", opacity: 1, y: 0}}
-                exit={{ height: 0, opacity: 0, y: '-100px'}}
-                transition={{ duration: 0.4 }}>
-                <div className={styles['container']}>
-                    <form onSubmit={handleSubmit(change)}>
-                        <div className={styles['container__main']}>
-                            <div className={styles['container__input']}>
-                                <div className={styles['container__item']}>
-                                    <label>Password</label>
-                                    <input type={visibility.input1 ? "text" : "password"} {...register('password')}/>
-                                    <div className={styles['container__showButton']}
-                                        onMouseDown={() => toggleVisibility('input1')}
-                                        onMouseUp={() => toggleVisibility('input1')}>{visibility.input1 ? 'Hide' : 'Show'}
-                                    </div>
-                                    {errors.password && <p className='error'>{errors.password}</p>}
-                                </div>
-                                <div className={styles['container__item']}>
-                                    <label>Confirm Password</label>
-                                    <input type={visibility.input2 ? "text" : "password"} {...register('passwordConfirm')} />
-                                    <div className={styles['container__showButton']}
-                                        onMouseDown={() => toggleVisibility('input2')} 
-                                        onMouseUp={() => toggleVisibility('input2')}>{visibility.input2 ? 'Hide' : 'Show'}
-                                    </div>
-                                    {errors.passwordConfirm && <p className='error'>{errors.passwordConfirm}</p>}
-                                </div>
+        <div className={styles['container']}>
+            <h3>Change password</h3>
+            <p>Use at least 8 characters, an uppercase letter, a number and a symbol.</p>
+            <form onSubmit={handleSubmit(change)} noValidate>
+                <fieldset disabled={isSubmitting} className={styles['container__fields']}>
+                    {fields.map(({ name, label, rules }) => (
+                        <div key={name} className={styles['container__item']}>
+                            <label htmlFor={`settings-${name}`}>{label}</label>
+                            <div className={styles['container__password']}>
+                                <input id={`settings-${name}`} type={visibility[name] ? 'text' : 'password'} autoComplete="new-password" placeholder={label} aria-invalid={Boolean(errors[name])} {...register(name, rules)}/>
+                                <button type="button" className={styles['container__showButton']} aria-label={visibility[name] ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`} aria-pressed={visibility[name]} onClick={() => toggleVisibility(name)}>{visibility[name] ? <EyeOff size={19}/> : <Eye size={19}/>}</button>
                             </div>
-                            <div className={styles['container__submitButton']}>
-                                <button type="submit">Submit</button>
-                            </div>
+                            {errors[name] && <span className={styles['container__error']}>{errors[name].message}</span>}
                         </div>
-                    </form>
-                    {message.success && <div className={'success'}>{message.success}</div>}
-                    {message.error && <div className={'error'}>{message.error}</div>}
+                    ))}
+                </fieldset>
+                {message.success && <div role="status" className={styles['container__success']}>{message.success}</div>}
+                {message.error && <div role="alert" className={styles['container__error']}>{message.error}</div>}
+                <div className={styles['container__actions']}>
+                    <button type="button" disabled={isSubmitting} onClick={onCancel}>Cancel</button>
+                    <button type="submit" disabled={isSubmitting} className={styles['container__submit']}>{isSubmitting ? 'Saving...' : 'Save password'}</button>
                 </div>
-            </motion.div>
-        </AnimatePresence>
-    )   
+            </form>
+        </div>
+    );
 }

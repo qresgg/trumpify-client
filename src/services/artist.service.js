@@ -65,7 +65,7 @@ export const createSong = async (data) => {
 export const createArtist = async (data) => {
     const token = getAccessToken();
     try {
-        const response = await axios.post(`${SERVER_API_URL}/artist/create-artist`,
+        const response = await axios.post(`${SERVER_API_URL}/artist/create/Artist`,
             data,
             {
                 headers: {

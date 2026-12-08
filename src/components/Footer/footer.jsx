@@ -1,87 +1,61 @@
 import styles from './footer.module.scss';
-import { ActiveSong } from './components/activeSong';
-import { SongController } from '../../shared/controllers/song.controller';
-import { AudioController } from '../../shared/controllers/audio.controller';
-import { useState, useRef, useEffect, act} from 'react';
-import { useDispatch, useSelector } from 'react-redux'
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { musicPlayer } from '../../lib/redux/music/musicState';
-import {isMobileDevice} from "../../utils/global/getDeviceType";
-import {useMusicActions} from "../../hooks/global/useMusicActions";
-import {useDeviceDetect} from "../../hooks/global/useDeviceDetect";
-import {AudioPanelFooter} from "./components/audioPanel.footer";
-import {NavPanelFooter} from "./components/navPanel.footer";
+import { useDeviceDetect } from '../../hooks/global/useDeviceDetect';
+import { AudioPanelFooter } from './components/audioPanel.footer';
+import { NavPanelFooter } from './components/navPanel.footer';
+import { useFooterVolume } from './hooks/useFooterAudio';
 
-export function Footer ({ audioRef }) {
-    const dispatch = useDispatch()
-    const { isMusicPlaying } = useSelector((state) => state.music)
-    const { activeSong, nextSong } = useSelector((state) => state.music.song)
-    const song = useSelector((state) => state.music.song)
+export function Footer({ audioRef }) {
+    const dispatch = useDispatch();
+    const { isMusicPlaying } = useSelector(state => state.music);
+    const { activeSong } = useSelector(state => state.music.song);
     const deviceType = useDeviceDetect();
-    const musicPlayer = useMusicActions();
-
-    const [currentSong, setCurrentSong] = useState(null)
-
-    useEffect(() => {
-        if (activeSong) {
-            setCurrentSong(activeSong);
-
-            let audio = audioRef.current;
-
-            if (audio) {
-                audio.pause();
-                audio.src = activeSong.song_file;
-                audio.load();
-                if (isMusicPlaying) {
-                    audio.play().catch((error) => {
-                        console.error('Audio playback failed:', error);
-                    });
-                }
-            }
-        } else {
-            setCurrentSong(null);
-        }
-    }, [activeSong]);
+    const volumeControl = useFooterVolume(audioRef);
+    const songFile = activeSong?.song_file;
+    const songId = activeSong?._id;
 
     useEffect(() => {
         const audio = audioRef.current;
         if (!audio) return;
 
-        const handleEnded = () =>
-            activeSong
-                ? dispatch(musicPlayer.nextSong())
-                : dispatch(musicPlayer.stop());
-
-        audio.addEventListener("ended", handleEnded);
-
-        return () => audio.removeEventListener("ended", handleEnded);
-    }, [activeSong, dispatch]);
+        audio.pause();
+        if (songFile) {
+            audio.src = songFile;
+        } else {
+            audio.removeAttribute('src');
+        }
+        audio.load();
+    }, [audioRef, songFile, songId]);
 
     useEffect(() => {
-        if (audioRef.current) {
-            if (isMusicPlaying) {
-                audioRef.current.play().catch((error) => {
-                    console.error('Audio playback failed:', error);
-                });
-            } else {
-                audioRef.current.pause();
-            }
+        const audio = audioRef.current;
+        if (!audio) return;
+        if (isMusicPlaying && songFile) {
+            audio.play().catch(error => {
+                if (error.name !== 'AbortError') console.error('Audio playback failed:', error);
+            });
+        } else {
+            audio.pause();
         }
-    }, [isMusicPlaying]);
+    }, [audioRef, isMusicPlaying, songFile, songId]);
 
     useEffect(() => {
-        if (!activeSong && audioRef.current) {
-            audioRef.current.pause();
-            audioRef.current.src = '';
-        }
-    }, [activeSong]);
-
-
+        const audio = audioRef.current;
+        if (!audio) return;
+        const handleEnded = () => {
+            dispatch(activeSong ? musicPlayer.nextSong() : musicPlayer.stop());
+        };
+        audio.addEventListener('ended', handleEnded);
+        return () => audio.removeEventListener('ended', handleEnded);
+    }, [audioRef, activeSong, dispatch]);
 
     return (
-        <div className={`${styles.footer}`}>
-            {deviceType === "desktop"
-                ? <AudioPanelFooter audioRef={audioRef}/>
-                : <NavPanelFooter />}
-        </div>
-    )
+        <footer className={styles.footer}>
+            {deviceType === 'desktop'
+                ? <AudioPanelFooter audioRef={audioRef} volumeControl={volumeControl}/>
+                : <NavPanelFooter/>}
+        </footer>
+    );
 }

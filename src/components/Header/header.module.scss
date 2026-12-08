@@ -1,83 +1,48 @@
 @use '../../style/global/variables' as global;
 
 $height: global.$header_height;
-$width: 100%;
-%header_container{
-    background-color: global.$second-color;
-    border-radius: 50%;
-    $measure: 48px;
-    background-size: contain;
-    background-repeat: no-repeat;
-    min-width: $measure;
-    cursor: pointer;
-    transition: all 0.1s;
 
-    width: $measure;
-    height: $measure;
-    &:hover{
-        filter: brightness(1.5);
-        transform: scale(1.1);
-    }
-}
-
-// PC
 .header{
     position: relative;
-    width: $width;
-    height: $height;
-    padding: 8px 16px;
-    box-sizing: border-box;
-
-    background-color: black;
+    z-index: 90;
     display: flex;
-    overflow: hidden;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    height: $height;
+    flex: 0 0 $height;
+    padding: 8px 20px;
+    box-sizing: border-box;
+    background: linear-gradient(110deg, #101713 0%, #101111 33%, #101111 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    overflow: visible;
+    color: white;
 
     .blackScreen{
-        color: white;
-        background-color: black;
-        position: absolute;
-        z-index: 98;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100vh;
-        opacity: 0.3;
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        background: rgba(0, 0, 0, 0.36);
     }
-    
+
     .navBar{
-        width: 100%;
         display: flex;
-        gap: 15px;
-        overflow: visible;
-        position: relative;
-
-        &__logo{
-            width: 150px;
-            height: 100%;
-        }
         align-items: center;
-
-        &__home{
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-
-            &--icon{
-                background: url('../../../public/staff/home.png') center/contain no-repeat;
-                width: 25px;
-                height: 25px
-            }
-            @extend %header_container;
-
-            button{
-                margin: 0;
-            }
-        }
+        flex: 1;
+        min-width: 0;
+        gap: 12px;
+        height: 100%;
 
         &__logo{
-            width: 150px;
+            display: flex;
+            align-items: center;
+            width: 132px;
             height: 100%;
+            flex-shrink: 0;
+            margin-right: 8px;
+            transition: opacity 0.2s ease;
+
+            &:hover{ opacity: 0.75; }
 
             &--icon{
                 background: url('../../../public/logomain.png') center/contain no-repeat;
@@ -86,90 +51,181 @@ $width: 100%;
             }
         }
 
-        button{
-            background-color: #1ED760;
-            border: none;
-            color: black;
-            font-weight: bold;
+        &__home{
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #202422;
+            border: 1px solid #2b302d;
+            border-radius: 13px;
+            color: #e3e7e4;
+            transition: background 0.2s, color 0.2s, transform 0.2s;
+
+            &:hover{
+                background: #2b342e;
+                color: global.$additional-color;
+                transform: translateY(-1px);
+            }
+        }
+
+        &__actions{
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+
+        &__action{
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            height: 38px;
+            padding: 0 12px;
             border-radius: 10px;
-            padding: 8px 18px;
-            margin: auto 0;
+            border: 1px solid #304438;
+            background: #17291d;
+            color: #72e59a;
+            font-weight: 600;
+            font-size: 13px;
+            white-space: nowrap;
+            transition: background 0.2s, border-color 0.2s, transform 0.2s;
+
+            &:hover{
+                background: #223b2a;
+                border-color: global.$additional-color;
+                transform: translateY(-1px);
+            }
+
+            &--inactive{
+                color: #c1c5c2;
+                background: #1c1e1d;
+                border-color: #303532;
+            }
         }
     }
 
     .userBar{
         display: flex;
-        justify-content: end;
-        gap: 10px;
-        padding-right: 10%;
+        align-items: center;
+        flex-shrink: 0;
+        height: 100%;
 
-        &__subscription{
-            padding: 4px 16px;
-            box-sizing: border-box;
+        &__dropMenu{ position: relative; }
+
+        &__profile{
+            position: relative;
+            z-index: 2;
             display: flex;
             align-items: center;
-
-            height: 32px;
-            margin: auto 0;
-            width: 100%;
-            max-width: fit-content;
-            font-size: 13px;
-            font-weight: bold;
-            background-color: global.$special-color;
-            border-radius: 500px;
-        }
-        &__settings{
-            @extend %header_container;
+            gap: 9px;
+            height: 44px;
+            padding: 4px 10px 4px 4px;
+            background: #1a1d1b;
+            border: 1px solid #303532;
+            border-radius: 24px;
             color: white;
-        }
-        &__profile{
-            @extend %header_container;
-            background: transparent;
-            &:hover{
-                filter: none;
+            transition: background 0.2s, border-color 0.2s;
+
+            &:hover, &--active{
+                background: #252c27;
+                border-color: #46594c;
             }
 
-            &--icon{
-                background-size: cover;
-                background-color: white;
-                background-repeat: no-repeat;
-                border-radius: 50%;
-                height: 100%;
-                width: 100%;
-                &:hover{
-                    border: none;
-                }
+            &--active{
+                z-index: 5;
+                .userBar__chevron{ transform: rotate(180deg); }
             }
         }
-        &__drop-menu{
-            position: relative;
+
+        &__avatar{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 34px;
+            height: 34px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #303e35;
+            color: #d9f9e4;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        &__name{
+            max-width: 100px;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        &__chevron{
+            color: #a9b0ab;
+            flex-shrink: 0;
+            transition: transform 0.24s ease;
+        }
+    }
+
+    a:focus-visible, button:focus-visible{
+        outline: 2px solid global.$additional-color;
+        outline-offset: 3px;
+    }
+}
+
+@media(max-width: 1024px){
+    .header{
+        padding: 8px 14px;
+        gap: 10px;
+        .navBar{
+            gap: 8px;
+            &__logo{ width: 110px; margin-right: 0; }
+            &__action{
+                width: 38px;
+                padding: 0;
+                span{ display: none; }
+            }
+        }
+        .userBar{ &__name{ display: none; } }
+    }
+}
+
+@media(max-width: 768px){
+    .header{
+        .navBar__home{ margin-left: auto; }
+        .navBar__actions{ margin-left: 0; }
+    }
+}
+
+@media(max-width: global.$mobile_width){
+    .header{
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 999;
+        padding: 8px 16px;
+
+        .navBar{
+            &__logo{ width: 136px; }
+            &__home, &__actions{ display: none; }
+        }
+        .userBar{
+            &__profile{
+                width: 44px;
+                padding: 4px;
+                justify-content: center;
+            }
+            &__chevron{ display: none; }
         }
     }
 }
 
-// Mobile
-@media(max-width: global.$mobile_width) {
-  .header{
-    min-height: $height;
-    position: fixed;
-    z-index: 999;
-
-    .navBar{
-      &__home{
-        display: none;
-      }
-
-      &__logo{
-        display: none;
-      }
-    }
-
-    .userBar{
-      padding: 0;
-    }
-
-    #admin{
-      display: none;
-    }
-  }
+@media(prefers-reduced-motion: reduce){
+    .header a, .header button, .header svg{ transition: none !important; }
 }

@@ -1,18 +1,22 @@
-import { createStore, combineReducers } from 'redux';
-import musicSlice from './music/musicState'; 
+import { configureStore } from '@reduxjs/toolkit';
+
+import musicSlice from './music/musicState';
 import resizingReducer from './other/resizer';
 import viewSlice from './pages/viewSlice';
 import dataSlice from './data/dataSlice';
 import albumsReducer from './data/albumSlice';
-import loadedSlice from './data/loadedSlice'
+import loadedSlice from './data/loadedSlice';
+import likesReducer from './other/likesSlice';
 
-const rootReducer = combineReducers({
-    music: musicSlice, 
-    resizingReducer,
-    view: viewSlice,
-    data: dataSlice,
-    albums: albumsReducer,
-    loaded: loadedSlice
+export const store = configureStore({
+    reducer: {
+        music: musicSlice,
+        resizingReducer,
+        view: viewSlice,
+        data: dataSlice,
+        albums: albumsReducer,
+        loaded: loadedSlice,
+        likes: likesReducer
+    },
+    devTools: true
 });
-
-export const store = createStore(rootReducer, window.__REDUX_DEVTOOLS_EXTENSION__ && window.__REDUX_DEVTOOLS_EXTENSION__());

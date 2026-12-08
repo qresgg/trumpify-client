@@ -1,14 +1,22 @@
 @import "../../style/global/variables";
 
 .main{
-    height: calc(100dvh - ($header_height + $footer_height));
+    // Header and Footer keep their own heights; Main takes the remaining space.
+    flex: 1 1 0;
+    min-height: 0;
+    min-width: 0;
     width: 100%;
+    max-width: 100%;
     display: flex;
     position: relative;
+    box-sizing: border-box;
+    overflow: hidden;
+    overflow: clip;
 }
 
 @media(max-width: $mobile_width) {
-  .main{
-    margin-top: 64px;
-  }
+    .main{
+        // Header is fixed on mobile and does not take space in the flex layout.
+        margin-top: $header_height;
+    }
 }

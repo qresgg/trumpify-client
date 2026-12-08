@@ -39,7 +39,8 @@
     "start": "react-scripts start",
     "dev": "nodemon db",
     "prod": "serve -s build",
-    "build": "react-scripts build"
+    "build": "react-scripts build",
+    "test": "react-scripts test"
   },
   "eslintConfig": {
     "extends": [

@@ -5,7 +5,7 @@ import axios from 'axios';
 const fetchLikedSong = async (id) => {
     const token = getAccessToken();
     try {
-        const response = await axios.get(`${SERVER_API_URL}/actions/getLikedSong/${id}`, {
+        const response = await axios.get(`${SERVER_API_URL}/user/getLikedSong/${id}`, {
             headers: {
                 'Authorization': `Bearer ${token}`,
                 'Content-Type': 'application/json'

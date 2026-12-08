@@ -1,45 +1,16 @@
-import axios from "axios";
-import { getAccessToken } from '../../utils/helpful/getGlobalItems';
-import { SERVER_API_URL } from '../../lib/constants';
+import { searchData, searchAlbum, searchUser, searchArtist } from '../search.service';
 
-const findData = async (type, id) => {
-    const token = getAccessToken();
-    
-    try{
-        const response = await axios.get(`${SERVER_API_URL}/search/${type}/${id}`, {
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            },
-            withCredentials: true
-        });
-        
-        return response.data;
-    } catch(err) {
-        throw new Error('Failed to fetch user data');
-    }
-}
+const routes = { Album: searchAlbum, User: searchUser, Artist: searchArtist };
 
-const searchData = async (type, name) => {
-    const token = getAccessToken();
-    
-    try{
-        const response = await axios.get(`${SERVER_API_URL}/search/${type}`, 
-            { params: { name: name },
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            },
-            withCredentials: true
-        });
-        
-        return response.data;
-    } catch(err) {
-        throw new Error('Failed to fetch user data');
-    }
-}
+export const findContent = (type, id) => {
+    if (!routes[type]) throw new Error('Unsupported content type');
+    return routes[type](id);
+};
 
-const findContent = async (type, id) => findData(type, id);
-const searchContent = async (type, name) => searchData(type, name);
-
-export { findContent, searchContent }   
+export const searchContent = async (type, name) => {
+    const results = await searchData(name, { type, limit: 10 });
+    const normalize = value => String(value || '').trim().toLowerCase();
+    const result = results.find(item => normalize(item.artist_name || item.user_name || item.title) === normalize(name));
+    if (!result) return null;
+    return routes[type] ? findContent(type, result._id) : result;
+};
