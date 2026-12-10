@@ -3,7 +3,7 @@ import { changeAvatar, changeUserName } from '../../../services/user.service';
 import { isValidUserName } from '../../../lib/regexp';
 
 const changeAvaUserName = async (data, getData, dispatch, setMessage) => {
-    // Read the latest Redux state after each request, not the old form snapshot.
+
     const user = getData().user;
     if (!user?._id) return false;
 

@@ -1,4 +1,4 @@
-import styles from "./styles/main.loading-skeleton.module.scss";
+import styles from "./main.loading-skeleton.module.scss";
 
 export function MainLoadingSkeleton() {
     return (

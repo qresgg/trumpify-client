@@ -6,7 +6,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X, Heart, Music2, Play, Pause, SkipBack, SkipForward, Repeat, ArrowUpRight, Mic2, ChevronDown } from 'lucide-react';
 
-import { findContent, searchContent } from '../../../services/search/searchService';
+import { findContent, searchContent } from '../../../services/search.service';
 import { useMusicActions } from '../../../hooks/global/useMusicActions';
 import { useLikeSong } from '../../../hooks/global/actions/useLikeSong';
 import { useFooterProgress, formatAudioTime } from '../../Footer/hooks/useFooterAudio';
@@ -31,7 +31,6 @@ function Cover({ url, className, title, artist = false }) {
     );
 }
 
-// Keep using the existing Redux player, but distinguish selected and active songs.
 export function useInfoPlayback(selectedSong) {
     const musicPlayer = useMusicActions();
     const { isMusicPlaying, currentIndex } = useSelector(state => state.music);
@@ -46,7 +45,6 @@ export function useInfoPlayback(selectedSong) {
     const togglePlay = () => {
         if (!canPlay(selectedSong)) return;
         if (isActive) {
-            // togglePlayback uses selectedSong; align the objects before toggling.
             if (selectedSong !== activeSong) musicPlayer.selectSong(activeSong);
             musicPlayer.togglePlayback();
             return;
@@ -70,7 +68,7 @@ export function useInfoPlayback(selectedSong) {
         const index = activeIndex + direction;
         const track = activeQueue[index];
         if (!canPlay(track)) return;
-        // Keep the displayed song and actual playing song aligned.
+
         if (activeIndex === currentIndex) {
             if (direction < 0) musicPlayer.prevSong();
             else musicPlayer.nextSong();
@@ -115,7 +113,7 @@ function InfoControls({ audioRef, song, player }) {
     const position = player.isActive && duration > 0
         ? Math.max(0, Math.min(currentTime, duration)) : 0;
     const progress = player.isActive && duration > 0 ? position / duration : 0;
-    // The thumb moves between its radius and the width minus its radius.
+
     const thumbOffset = 7 - progress * 14;
     const endTime = player.isActive && duration > 0 ? formatAudioTime(duration) : song.duration || '0:00';
 

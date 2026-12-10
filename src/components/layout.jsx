@@ -4,7 +4,7 @@ import {useState, useEffect, useRef} from "react";
 import { useAuth } from "../hooks/useAuth";
 import { useDispatch } from "react-redux";
 import { setData as setReduxData } from "../lib/redux/data/dataSlice";
-import { checkAuth } from "../services/auth/authService";
+import { checkAuth } from "../services/auth.service";
 import { setAuthenticated } from "../lib/redux/data/dataSlice";
 import { useNavigate } from "react-router-dom";
 

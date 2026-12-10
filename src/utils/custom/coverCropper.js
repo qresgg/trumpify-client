@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from "react";
 import Cropper from "react-easy-crop";
 import { getCroppedImg4X3 } from "../helpful/getCroppedImg";
-import styles from '../../style/addictions/cropper.module.scss';
+import styles from '../../style/additions/cropper.module.scss';
 
 export default function CoverCropper({ onSave, mode, type }) {
     const [imageSrc, setImageSrc] = useState(null);

@@ -1,6 +1,6 @@
 import { setSelectedArtistPage, setView, setSelectedPlaylistPage, setSelectedUserPage } from '../../lib/redux/pages/viewSlice';
 import { setSelectedPlaylist } from '../../lib/redux/music/musicState';
-import { searchContent } from '../../services/search/searchService';
+import { searchContent } from '../../services/search.service';
 
 export const showPageFeature = async (type, name, dispatch) => {
     if (!type || !name) {

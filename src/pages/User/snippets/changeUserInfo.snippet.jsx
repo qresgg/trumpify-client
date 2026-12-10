@@ -8,7 +8,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 import AvatarCropper from '../../../shared/wrappers/AvatarCropper';
 import { isValidUserName } from '../../../lib/regexp';
-import { changeAvaUserName } from '../util/changeUserProfile';
+import { changeAvaUserName } from '../util/change.userProfile.util';
 import { useMessage } from '../../../hooks/global/useMessage';
 import { useModal } from '../../../hooks/global/useModal';
 import { usePreviewImage } from '../../../hooks/global/usePreviewImage';

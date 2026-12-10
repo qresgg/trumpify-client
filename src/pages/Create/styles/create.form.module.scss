@@ -1,7 +1,7 @@
-@use '../../../style/addictions/previewFeature.module';
+@use '../../../style/additions/previewFeature.module';
 @use '../../../style/global/variables' as global;
 @import '../../../style/mixins/scrollbar.module';
-@import '../../../style/addictions/select.module';
+@import '../../../style/additions/custom/select';
 
 .main{
     color: white;

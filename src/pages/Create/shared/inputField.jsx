@@ -1,5 +1,5 @@
 import React from "react";
-import "../../../style/addictions/inputs.module.scss"
+import "../../../style/additions/inputs.module.scss"
 
 export default function InputField({
 	label,
