@@ -17,7 +17,7 @@ export default function Login() {
         <div className={styles['auth__content']}>
             <header className={styles['auth__heading']}>
                 <span>WELCOME BACK</span>
-                <h1>Log in to Trumpify.</h1>
+                <h1>Log in to soundwave.</h1>
                 <p>Your favorite music is waiting for you.</p>
             </header>
             {message?.error && <div className={styles['auth__error']} role="alert"><AlertCircle size={18} />{message.error}</div>}
@@ -42,7 +42,7 @@ export default function Login() {
                 </div>
                 <button className={styles['auth__submit']} type="submit" disabled={isSubmitting}>{isSubmitting ? <>Logging in… <Loader2 className={styles['auth__spinner']} size={19} /></> : <>Log in <ArrowRight size={19} /></>}</button>
             </form>
-            <p className={styles['auth__switch']}>New to Trumpify? <Link to="/register">Create an account</Link></p>
+            <p className={styles['auth__switch']}>New to soundwave? <Link to="/register">Create an account</Link></p>
         </div>
     );
 }

@@ -88,7 +88,7 @@ export default function GeneralSettings() {
                             </AnimatePresence>
                         </div>
                     </section>
-                    <div className={styles['setting__note']}><ShieldCheck size={20}/><p>Use a strong, unique password for your Trumpify account.</p></div>
+                    <div className={styles['setting__note']}><ShieldCheck size={20}/><p>Use a strong, unique password for your soundwave account.</p></div>
                 </>
             )}
         </div>

@@ -34,7 +34,7 @@ export function Auth() {
                         <Route path="/login" element={<Login />} />
                         <Route path="/register" element={<Registration />} />
                     </Routes>
-                    <div className={styles['auth__footer']}>TRUMPIFY <span /> MADE FOR THE LOVE OF MUSIC</div>
+                    <div className={styles['auth__footer']}>SOUNDWAVE <span /> MADE FOR THE LOVE OF MUSIC</div>
                 </section>
             </div>
         </main>

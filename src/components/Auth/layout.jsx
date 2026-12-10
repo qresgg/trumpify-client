@@ -39,7 +39,6 @@ export function Layout() {
         } else {
           console.log('not authed')
           setAuthed(false);
-          // Preserve direct links to the registration page.
           if (!['/login', '/register'].includes(window.location.pathname)) {
             navigate('/login', { replace: true });
           }
