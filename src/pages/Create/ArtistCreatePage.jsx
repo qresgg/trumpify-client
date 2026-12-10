@@ -1,4 +1,4 @@
-import styles from './ArtistCreatePage.module.scss'
+import styles from './styles/create.artistPage.module.scss'
 import { useDispatch } from 'react-redux';
 import { useForm } from 'react-hook-form';
 import { Mic, ShieldCheck, Music2 } from 'lucide-react';
@@ -6,7 +6,7 @@ import { useMessage } from '../../hooks/global/useMessage';
 import { setData as setReduxData } from '../../lib/redux/data/dataSlice';
 import InputField from './shared/inputField';
 import SelectField from './shared/selectField';
-import { artistHandler } from './utils/artistHandler';
+import { artistHandler } from './utils/artist.handler';
 
 export default function ArtistPageCreate () {
     const dispatch = useDispatch();

@@ -7,25 +7,12 @@ import { usePlaylistLoader } from '../../hooks/loaders/usePlaylistLoader';
 import { useMusicActions } from '../../hooks/global/useMusicActions';
 import { useLikeAlbum } from '../../hooks/global/actions/useLikeAlbum';
 import { useLikeSong } from '../../hooks/global/actions/useLikeSong';
-
-const hasCover = url => typeof url === 'string' && url.trim() && url !== 'none';
-const canPlay = song => Boolean(song?._id && hasCover(song.song_file));
-
-const getArtist = song => {
-    const features = Array.isArray(song.features) ? song.features : [];
-    return features.filter(feat => Array.isArray(feat?.roles) && feat.roles.some(role => role?.role === 'main vocal'))
-        .map(feat => feat.name).filter(Boolean).join(', ') || song.artist_name || '';
-};
-
-function Cover({ url, liked = false, small = false }) {
-    const [failed, setFailed] = useState(false);
-    useEffect(() => setFailed(false), [url]);
-    return <div className={`${styles['cover']} ${small ? styles['cover--small'] : ''} ${liked ? styles['cover--liked'] : ''}`}>
-        {liked ? <Heart fill="currentColor" aria-hidden="true"/> : hasCover(url) && !failed
-            ? <img src={url} alt="" onError={() => setFailed(true)}/>
-            : small ? <Music2 aria-hidden="true"/> : <Disc3 aria-hidden="true"/>}
-    </div>;
-}
+import SongRow from '../shared/fragments/songRow.fragment';
+import {getArtist} from "../shared/lib/getInfo.lib";
+import Cover from "../shared/fragments/cover.fragment";
+import {hasCover} from "../shared/validation/hasCover";
+import {usePlaybackControl} from "../../hooks/global/usePlaybackControl";
+import {canPlay} from "../shared/validation/canPlay";
 
 function AlbumLike({ album }) {
     const { isLiked, isLoading, toggleLike, error } = useLikeAlbum(album._id, Boolean(album.is_liked ?? album.isLiked));
@@ -37,32 +24,6 @@ function AlbumLike({ album }) {
         </button>
         {error && <span role="alert" className={styles['playlist__error']}>{error}</span>}
     </div>;
-}
-
-function SongRow({ song, index, playing, selected, showCover, initialLike, onPlay, onSelect, fallbackArtist }) {
-    const { isLiked, isLoading, toggleLike } = useLikeSong(song._id, initialLike);
-    return <article className={`${styles['track']} ${playing ? styles['track--playing'] : ''} ${selected ? styles['track--selected'] : ''}`}>
-        <button type="button" className={styles['track__play']} disabled={!canPlay(song)} onClick={onPlay}
-            aria-label={`${playing ? 'Pause' : 'Play'} ${song.title || 'song'}`}>
-            <span>{index + 1}</span>
-            {playing ? <Pause size={17} fill="currentColor"/> : <Play size={17} fill="currentColor"/>}
-        </button>
-        <button type="button" className={styles['track__info']} onClick={onSelect} aria-label={`Show information for ${song.title || 'song'}`}>
-            {showCover && <Cover url={song.song_cover} small/>}
-            <div className={styles['track__details']}>
-                <span className={styles['track__title']}>{song.title || 'Untitled track'}</span>
-                <span className={styles['track__artist']}>
-                    {song.is_explicit && <span className={styles['track__explicit']}>E</span>}
-                    {getArtist(song) || fallbackArtist || 'Unknown artist'}
-                </span>
-            </div>
-        </button>
-        {typeof initialLike === 'boolean' && <button type="button" className={`${styles['track__like']} ${isLiked ? styles['track__like--active'] : ''}`}
-            onClick={toggleLike} disabled={isLoading} aria-pressed={Boolean(isLiked)} aria-label={isLiked ? 'Unlike song' : 'Like song'}>
-            <Heart size={19} fill={isLiked ? 'currentColor' : 'none'}/>
-        </button>}
-        <span className={styles['track__duration']}>{song.duration || '—'}</span>
-    </article>;
 }
 
 export default function PlaylistPage({ type }) {
@@ -84,6 +45,8 @@ function PlaylistContent({ playlist, liked, reload }) {
     const musicPlayer = useMusicActions();
     const { activeSong, selectedSong } = useSelector(state => state.music.song);
     const activePlaylist = useSelector(state => state.music.playlist.activePlaylist);
+    const { isPlaying, togglePlay } = usePlaybackControl(playlist, 'playlist');
+
     const isMusicPlaying = useSelector(state => state.music.isMusicPlaying);
     const user = useSelector(state => state.data.user);
     const likes = useSelector(state => state.likes?.songs);
@@ -91,11 +54,11 @@ function PlaylistContent({ playlist, liked, reload }) {
     const [search, setSearch] = useState('');
     const ownCollection = liked && String(user?.user_library) === String(playlist._id);
     const allSongs = playlist.songs.filter(song => song?._id).map(song => {
-        // LikedCollection returns raw songs without the current user's like flag.
+
         const isLiked = likes?.[song._id] ?? (ownCollection ? true : song.is_liked ?? song.isLiked);
         return typeof isLiked === 'boolean' ? { ...song, is_liked: isLiked } : song;
     });
-    // Remove unliked tracks from your own collection only after the request settles.
+
     const songs = ownCollection ? allSongs.filter(song => likes?.[song._id] !== false || likesLoading?.[song._id]) : allSongs;
     const playable = songs.filter(canPlay);
     const samePlaylist = activePlaylist?._id === playlist._id;
@@ -107,31 +70,13 @@ function PlaylistContent({ playlist, liked, reload }) {
     const title = liked ? 'Liked songs' : playlist.title || 'Untitled album';
     const artist = liked ? playlist.user_name || (ownCollection && user?.user_name) || 'Collection' : playlist.artist_name || 'Unknown artist';
 
-    const play = (song = null) => {
-        if (song && !canPlay(song)) return;
-        if (samePlaylist && activeSong && (!song || activeSong._id === song._id)) {
-            if (selectedSong && selectedSong !== activeSong) musicPlayer.selectSong(activeSong);
-            musicPlayer.togglePlayback();
-            return;
-        }
-        const nextSong = song || playable[0];
-        if (!nextSong) return;
-        const queue = { ...playlist, songs: playable };
-        const index = playable.findIndex(item => item._id === nextSong._id);
-        // The existing reducer can replace activePlaylist from selectedPlaylist.
-        musicPlayer.selectPlaylist(queue);
-        musicPlayer.setActiveSong({ song: nextSong, index });
-        musicPlayer.setActivePlaylist(queue);
-        if (selectedSong) musicPlayer.selectSong(nextSong);
-    };
-
     return <div className={styles['playlist']}>
         <div className={`${styles['playlist__hero']} ${liked ? styles['playlist__hero--liked'] : ''}`}>
             <div className={styles['playlist__eyebrow']}>
                 {liked ? <Heart size={15}/> : <Disc3 size={15}/>} {liked ? 'MUSIC COLLECTION' : 'TRUMPIFY / RELEASE'}
             </div>
             <div className={styles['playlist__title']}>
-                <Cover url={playlist.cover} liked={liked}/>
+                <Cover url={playlist.cover} liked={liked} hasCover={hasCover} />
                 <div className={styles['playlist__info']}>
                     <span className={styles['playlist__type']}>{liked ? 'Collection' : playlist.type || 'Album'}</span>
                     <h1>{title}</h1>
@@ -144,7 +89,7 @@ function PlaylistContent({ playlist, liked, reload }) {
                 </div>
             </div>
             <div className={styles['playlist__actions']}>
-                <button type="button" className={styles['playlist__play']} onClick={() => play()} disabled={!playable.length && !(samePlaylist && activeSong)}>
+                <button type="button" className={styles['playlist__play']} onClick={() => togglePlay()} disabled={!playable.length && !(samePlaylist && activeSong)}>
                     {playing ? <Pause size={21} fill="currentColor"/> : <Play size={21} fill="currentColor"/>}
                     {playing ? 'Pause' : 'Play all'}
                 </button>
@@ -161,10 +106,15 @@ function PlaylistContent({ playlist, liked, reload }) {
             </div>
             <div className={styles['playlist__songList']}>
                 <div className={styles['playlist__header']}><span>#</span><span>Title</span><span>Duration</span></div>
-                {visibleSongs.map(song => <SongRow key={song._id} song={song} index={songs.indexOf(song)}
-                    playing={Boolean(isMusicPlaying && activeSong?._id === song._id)} selected={selectedSong?._id === song._id}
-                    showCover={liked} initialLike={liked ? song.is_liked ?? song.isLiked : Boolean(song.is_liked ?? song.isLiked)}
-                    fallbackArtist={!liked ? artist : ''} onPlay={() => play(song)} onSelect={() => musicPlayer.selectSong(song)}/>)}
+                {visibleSongs.map(song => <SongRow song={song} key={song.id} index={songs.indexOf(song)}
+                                                   playing={Boolean(isMusicPlaying && activeSong?._id === song._id)}
+                                                   selected={selectedSong?._id === song._id}
+                                                   showCover={liked}
+                                                   initialLike={liked ? song.is_liked ?? song.isLiked : Boolean(song.is_liked ?? song.isLiked)}
+                                                   fallbackArtist={!liked ? artist : ''}
+                                                   onPlay={() => togglePlay()}
+                                                   onSelect={() => musicPlayer.selectSong(song)}
+                />)}
                 {!visibleSongs.length && <div className={styles['playlist__empty']}>
                     {query ? <Search size={30}/> : liked ? <Heart size={30}/> : <Music2 size={30}/>}
                     <h3>{query ? 'No matching tracks' : liked ? 'No liked songs yet' : 'No songs available'}</h3>

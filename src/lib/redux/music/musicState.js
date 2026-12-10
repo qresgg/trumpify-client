@@ -60,9 +60,8 @@ const musicSlice = createSlice({
             }
         },
         togglePlayback: (state) => {
-            if(state.isMusicPlaying && !state.song.activeSong || state.song.activeSong !== state.song.selectedSong && state.song.selectedSong) {
-                state.song.activeSong = state.song.selectedSong;
-            }
+            if (!state.song.activeSong) return;
+
             state.isMusicPlaying = !state.isMusicPlaying;
         },
         play: (state, action ) => {
@@ -71,13 +70,28 @@ const musicSlice = createSlice({
             }
             state.isMusicPlaying = true;
         },
-        pause: (state, action ) => {
-            state.isMusicPlaying = true;
+        pause: (state) => {
+            state.isMusicPlaying = false;
         },
         stop: (state) => {
             state.isMusicPlaying = false;
             state.song.activeSong = null;
             state.currentIndex = 0;
+        },
+
+        startQueue: (state, action) => {
+            const { queue, index = 0 } = action.payload;
+
+            if (!queue?.songs?.[index]) return;
+
+            state.playlist.activePlaylist = queue;
+            state.playlist.selectedPlaylist = queue;
+
+            state.song.activeSong = queue.songs[index];
+            state.song.nextSong = queue.songs[index + 1] ?? null;
+
+            state.currentIndex = index;
+            state.isMusicPlaying = true;
         },
 
         // REMOVE

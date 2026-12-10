@@ -1,11 +1,11 @@
-import styles from './AlbumCreatePage.module.scss';
+import styles from './styles/create.albumPage.module.scss';
 import CreateSongAlbum from './CreateSongAlbum';
 import CoverCropper from '../../utils/custom/coverCropper';
 import { Disc3, ImagePlus, Music2, Plus, Pencil, Trash2, ChevronUp, ChevronDown, Lock, X, Check, Loader2 } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { useState, useRef, useEffect } from 'react';
-import { albumHandler } from './utils/albumHandler';
+import { albumHandler } from './utils/album.handler';
 
 const defaultValues = {
     albumTitle: '', recordLabel: '', language: '', genre: '', type: 'Album',

@@ -1,7 +1,7 @@
-@use '../../style/addictions/previewFeature.module.scss';
-@use '../../style/global/variables' as global;
-@import '../../style/mixins/scrollbar.module.scss';
-@import '../../style/addictions/select.module.scss';
+@use '../../../style/addictions/previewFeature.module';
+@use '../../../style/global/variables' as global;
+@import '../../../style/mixins/scrollbar.module';
+@import '../../../style/addictions/select.module';
 
 .main{
     color: white;
@@ -295,7 +295,7 @@
                                 cursor: pointer;
                                 &__plus{
                                     
-                                    background-image: url('../../../public/plus.png');
+                                    background-image: url('../../../../public/plus.png');
                                     background-repeat: no-repeat;
                                     background-size: contain;
                                     width: 48px;

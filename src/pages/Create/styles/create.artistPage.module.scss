@@ -1,5 +1,5 @@
-@use '../../style/global/variables' as global;
-@import '../../style/mixins/scrollbar.module.scss';
+@use '../../../style/global/variables' as global;
+@import '../../../style/mixins/scrollbar.module';
 
 .createArtist{
     color: white;

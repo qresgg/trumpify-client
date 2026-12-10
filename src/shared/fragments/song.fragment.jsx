@@ -60,11 +60,11 @@ export default function Song({
                             <div className='explicit'>E</div>
                         )}
                         <AutoMarquee>
-                            {song?.features
-                                .filter((feat) => feat.roles.some(role => role.role === 'main vocal'))
-                                .map((feat) => feat.name)
-                                .join(', ')
-                            }
+                            {/*{song?.features*/}
+                            {/*    .filter((feat) => feat.roles.some(role => role.role === 'main vocal'))*/}
+                            {/*    .map((feat) => feat.name)*/}
+                            {/*    .join(', ')*/}
+                            {/*}*/}
                         </AutoMarquee>
                     </div>
                 </div>

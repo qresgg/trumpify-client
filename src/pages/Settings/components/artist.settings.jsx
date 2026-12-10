@@ -10,7 +10,7 @@ import useRegions from '../../../hooks/global/meta/useRegions';
 import { isValidArtistName, isValidBio } from '../../../lib/regexp';
 import { setData } from '../../../lib/redux/data/dataSlice';
 import { fetchArtistSettings, saveArtistSettings, uploadArtistPhoto } from '../util/artistSettings.service';
-import ArtistPhotoCropper from './artistPhotoCropper';
+import ArtistPhotoCropper from '../util/artistPhotoCropper';
 
 const formValues = artist => ({
     artistName: artist?.artist_name || '',

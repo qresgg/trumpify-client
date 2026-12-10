@@ -2,8 +2,8 @@ import useRegions from "../../../hooks/global/meta/useRegions";
 import {
     customOptionCountry,
     customSingleValueCountry
-} from './func/customRenderItem';
-import { customSelectStyles } from "./func/customStyles";
+} from './utils/customRenderItem';
+import { customSelectStyles } from "./utils/customStyles";
 import { Controller } from "react-hook-form";
 import Select from 'react-select';
 

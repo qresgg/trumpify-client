@@ -1,4 +1,4 @@
-import styles from './CreateSongAlbum.module.scss';
+import styles from './styles/create.songAlbum.module.scss';
 import { Music2, Upload, Plus, X, Check, Loader2 } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { useForm, Controller } from 'react-hook-form';

@@ -1,69 +1,58 @@
-import { useEffect, useState, useCallback, use } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { setPrevSong, setNextSong } from "../../lib/redux/music/musicState";
-import {useMusicActions} from "./useMusicActions";
+import { useSelector } from 'react-redux';
+import { useMusicActions } from './useMusicActions';
+import { hasAudio, makeQueue } from './useQueuePlayback';
 
-export const usePlaybackControl = (entity, type, index = null, isSingle) => {
-  const dispatch = useDispatch();
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isSelected, setIsSelected] = useState(false);
-  const musicPlayer = useMusicActions()
+export const usePlaybackControl = (entity, type, index = null, isSingle = false, queue = null) => {
+    const musicPlayer = useMusicActions();
+    const { isMusicPlaying } = useSelector(state => state.music);
+    const { activePlaylist, selectedPlaylist } = useSelector(state => state.music.playlist);
+    const { activeSong, selectedSong } = useSelector(state => state.music.song);
+    const isPlaylist = type === 'playlist' || type === 'album';
+    const sameId = (a, b) => Boolean(a?._id && b?._id && String(a._id) === String(b._id));
 
-  const { isMusicPlaying, currentIndex } = useSelector((state) => state.music);
-  const { activePlaylist, selectedPlaylist } = useSelector((state) => state.music.playlist);
-  const { activeSong, selectedSong } = useSelector((state) => state.music.song);
-
-  const isPlaylist = type === "playlist" || type === "album";
-  const songs = activePlaylist?.songs;
-  
-  useEffect(() => {
-    if (isPlaylist) {
-      setIsPlaying(activePlaylist?._id === entity?._id && isMusicPlaying);
-    } else {
-      setIsPlaying(activeSong?._id === entity?._id && isMusicPlaying);
-    }
-  }, [activePlaylist, activeSong, entity, isMusicPlaying]);
-
-  useEffect(() => {
-    if (isPlaylist) {
-      setIsSelected(entity?._id === selectedPlaylist?._id);
-    } else {
-      setIsSelected(entity?._id === selectedSong?._id);
-    }
-  }, [selectedPlaylist, selectedSong]);
+    const legacyQueue = !isSingle && Array.isArray(selectedPlaylist?.songs) && selectedPlaylist.songs.some(song => sameId(song, entity))
+        ? selectedPlaylist : null;
+    const source = isPlaylist ? entity : queue || legacyQueue;
+    const sameQueue = sameId(source, activePlaylist);
+    const isCurrent = isPlaylist
+        ? sameQueue && Boolean(activeSong)
+        : sameId(activeSong, entity) && (!queue || sameQueue);
+    const isPlaying = Boolean(isCurrent && isMusicPlaying);
+    const isSelected = isPlaylist ? sameId(entity, selectedPlaylist) : sameId(entity, selectedSong);
 
     const togglePlay = () => {
-        if (!entity) return;
+        if (!entity?._id) return;
+        if (isCurrent) {
+            musicPlayer.togglePlayback();
+            return;
+        }
 
+        if (source) {
+            const playableQueue = makeQueue(source, source.songs);
+            const songIndex = isPlaylist ? 0 : sameId(playableQueue.songs[index], entity)
+                ? index : playableQueue.songs.findIndex(song => sameId(song, entity));
+            if (songIndex < 0 || !playableQueue.songs[songIndex]) return;
+            musicPlayer.startQueue({ queue: playableQueue, index: songIndex });
+            return;
+        }
+
+        if (!hasAudio(entity)) return;
+        musicPlayer.startQueue({
+            queue: makeQueue({ _id: `song:${entity._id}`, title: entity.title, type: 'single', cover: entity.song_cover }, [entity]),
+            index: 0
+        });
+    };
+
+    const select = () => {
+        if (!entity?._id) return;
         if (isPlaylist) {
-            if (!entity.songs?.length) return;
-
-            if (activePlaylist?._id === entity._id) {
-                musicPlayer.togglePlayback();
-            } else {
-                musicPlayer.selectPlaylist(entity);
-                musicPlayer.setActiveSong({
-                    song: entity.songs[0],
-                    index: 0,
-                });
-            }
+            musicPlayer.selectPlaylist(entity);
         } else {
-            if (activeSong?._id === entity._id) {
-                musicPlayer.togglePlayback();
-            } else {
-                const i = index ?? 0;
-
-                if(activePlaylist){
-                    musicPlayer.setActivePlaylist(null)
-                }
-                musicPlayer.setActiveSong({
-                    song: entity,
-                    index: i,
-                });
-            }
+            if (source) musicPlayer.selectPlaylist(source);
+            else musicPlayer.closeSelectedPlaylist();
+            musicPlayer.selectSong(entity);
         }
     };
 
-
-    return { isPlaying, togglePlay, isSelected };
+    return { isPlaying, togglePlay, isSelected, select };
 };

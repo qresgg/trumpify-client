@@ -34,6 +34,6 @@ export const fetchRegions = async () => apiPreset({ method: "get", endpoint: "ge
 export const fetchGenres = async () => apiPreset({ method: "get", endpoint: "getGenres" , global: true });
 
 export const fetchAlbumById = async (id) => apiPreset({ method: "get", endpoint: "getAlbum", id });
-export const fetchPopSongs = async (id) => apiPreset({ method: "get", endpoint: "getPopularSongs", id });
-export const fetchReleases = async (id) => apiPreset({ method: "get", endpoint: "getArtistReleases", id });
+export const fetchPopSongsById = async (id) => apiPreset({ method: "get", endpoint: "getPopularSongs", id });
+export const fetchReleasesById = async (id) => apiPreset({ method: "get", endpoint: "getArtistReleases", id });
 export const fetchSongs = async (id) => apiPreset({ method: "get", endpoint: "getSongs", id });

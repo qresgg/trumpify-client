@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
-import { musicPlayer } from "../../lib/redux/music/musicState";
 import { fetchArtistById } from "../../services/artist.service";
-import { fetchPopSongs, fetchReleases } from "../../services/api.service";
+import { fetchPopSongsById, fetchReleasesById } from "../../services/api.service";
 import { setView } from "../../lib/redux/pages/viewSlice";
 
 export const useArtistLoader = (id) => {
@@ -20,8 +19,8 @@ export const useArtistLoader = (id) => {
             try {
                 const [artistRes, songsRes, releasesRes] = await Promise.allSettled([
                     fetchArtistById(id),
-                    fetchPopSongs(id),
-                    fetchReleases(id)
+                    fetchPopSongsById(id),
+                    fetchReleasesById(id)
                 ]);
 
                 if (!active) return;
@@ -36,7 +35,6 @@ export const useArtistLoader = (id) => {
                     ? releasesRes.value : [];
 
                 dispatch(setView({ view: 'currentArtistPage', value: artist }));
-                dispatch(musicPlayer.selectPlaylist({ _id: artist._id, title: artist.artist_name, songs }));
                 setData({ id, artist, songs, releases, error: null,
                     songsError: songsRes.status === 'rejected', releasesError: releasesRes.status === 'rejected' });
             } catch (error) {

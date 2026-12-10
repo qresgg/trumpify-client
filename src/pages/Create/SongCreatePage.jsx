@@ -1,4 +1,4 @@
-import styles from './SongCreatePage.module.scss';
+import styles from './styles/create.songPage.module.scss';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { createPortal } from 'react-dom';

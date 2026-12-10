@@ -1,7 +1,7 @@
 import styles from './styles/artistProfilePage.module.scss';
-import Song from '../../shared/fragments/song.fragment';
 import { Play, Pause, BadgeCheck, Music2, Disc3, MapPin, ChevronDown, ChevronUp, Settings, UserRound, RefreshCw, Plus, ArrowUpRight } from 'lucide-react';
 import { MainLoadingSkeleton } from '../../shared/loaders/main.loading-skeleton';
+import { hasAudio, makeQueue } from '../../hooks/global/useQueuePlayback';
 import { usePlaybackControl } from '../../hooks/global/usePlaybackControl';
 import { useDispatch, useSelector } from 'react-redux';
 import { toggleLibraryState, toggleSongInfoState } from '../../lib/redux/pages/viewSlice';
@@ -10,27 +10,27 @@ import { Link, useParams } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useMusicActions } from '../../hooks/global/useMusicActions';
 import { useArtistLoader } from '../../hooks/loaders/useArtistLoader';
+import SongRow from "../shared/fragments/songRow.fragment";
 
 const hasImage = (url) => typeof url === 'string' && url.trim() !== '' && url !== 'none';
 
 function ReleaseItem({ item }) {
-    const musicPlayer = useMusicActions();
     const isAlbum = item.definition === 'Album';
-    const activePlaylist = useSelector(state => state.music.playlist.activePlaylist);
-    const { isPlaying, togglePlay } = usePlaybackControl(item, isAlbum ? 'album' : 'song');
     const cover = isAlbum ? item.cover : item.song_cover;
+    const queue = useMemo(() => makeQueue(
+        isAlbum ? item : { _id: `song:${item._id}`, title: item.title, type: 'single', cover },
+        isAlbum ? item.songs : [item]
+    ), [item, isAlbum, cover]);
+    const { isPlaying, togglePlay, select } = usePlaybackControl(
+        isAlbum ? queue : item,
+        isAlbum ? 'album' : 'song',
+        0,
+        !isAlbum,
+        isAlbum ? null : queue
+    );
     const year = item.created_at ? new Date(item.created_at).getFullYear() : null;
     const type = isAlbum ? 'Album' : item.type?.toLowerCase() === 'album' ? 'Album track' : 'Single';
-    const canPlay = !isAlbum || Boolean(item.songs?.length);
-    const playRelease = () => {
-        if (isAlbum && activePlaylist?._id !== item._id && item.songs?.length) {
-            musicPlayer.selectPlaylist(item);
-            musicPlayer.setActivePlaylist(item);
-            musicPlayer.setActiveSong({ song: item.songs[0], index: 0 });
-        } else {
-            togglePlay();
-        }
-    };
+    const canPlay = queue.songs.length > 0;
     const content = (
         <>
             <div className={styles['releases__cover']}>
@@ -48,9 +48,9 @@ function ReleaseItem({ item }) {
             {isAlbum ? (
                 <Link to={`/page/album/${item._id}`} className={styles['releases__link']}>{content}</Link>
             ) : (
-                <button type="button" className={styles['releases__link']} onClick={() => musicPlayer.selectSong(item)}>{content}</button>
+                <button type="button" className={styles['releases__link']} onClick={select}>{content}</button>
             )}
-            {canPlay && <button type="button" className={styles['releases__play']} onClick={playRelease}
+            {canPlay && <button type="button" className={styles['releases__play']} onClick={togglePlay}
                 aria-label={`${isPlaying ? 'Pause' : 'Play'} ${item.title}`}>
                 {isPlaying ? <Pause size={20} fill="currentColor"/> : <Play size={20} fill="currentColor"/>}
             </button>}
@@ -58,20 +58,44 @@ function ReleaseItem({ item }) {
     );
 }
 
+function ArtistSongRow({ song, index, queue, artist }) {
+    const { isPlaying, isSelected, togglePlay, select } = usePlaybackControl(
+        song, 'song', index, false, queue
+    );
+
+    return <SongRow
+        song={song}
+        index={index}
+        playing={isPlaying}
+        selected={isSelected}
+        showCover={true}
+        initialLike={Boolean(song.is_liked ?? song.isLiked)}
+        fallbackArtist={artist.artist_name}
+        onPlay={togglePlay}
+        onSelect={select}
+    />;
+}
+
 export default function ArtistProfilePage() {
     const { id } = useParams();
     const dispatch = useDispatch();
     const { loading, artist, songs = [], releases = [], error, songsError, releasesError, reload } = useArtistLoader(id);
     const ownArtist = useSelector(state => state.data.artist);
-    const activePlaylist = useSelector(state => state.music.playlist.activePlaylist);
     const musicPlayer = useMusicActions();
     const reduceMotion = useReducedMotion();
     const profileRef = useRef(null);
     const [isExpanded, setIsExpanded] = useState(false);
     const [filter, setFilter] = useState('All');
 
-    const playlist = useMemo(() => artist ? ({ _id: artist._id, title: artist.artist_name, songs }) : null, [artist, songs]);
-    const { isPlaying, togglePlay } = usePlaybackControl(playlist, 'album');
+    const popularPlaylist = useMemo(() => artist ? makeQueue({
+        _id: `artist-popular:${artist._id}`,
+        type: 'artist-popular',
+        title: `${artist.artist_name} — Popular songs`,
+        artist_name: artist.artist_name,
+        artist: artist._id,
+        cover: artist.artist_avatar
+    }, songs) : null, [artist, songs]);
+    const { isPlaying, togglePlay } = usePlaybackControl(popularPlaylist, 'playlist');
 
     useEffect(() => {
         setIsExpanded(false);
@@ -84,17 +108,6 @@ export default function ArtistProfilePage() {
         if (filter === 'Tracks') return item.definition === 'Song';
         return item.definition === 'Album' || item.definition === 'Song';
     }), [filter, releases]);
-
-    const playArtist = () => {
-        if (!playlist?.songs.length) return;
-        if (activePlaylist?._id === playlist._id) {
-            togglePlay();
-        } else {
-            musicPlayer.selectPlaylist(playlist);
-            musicPlayer.setActivePlaylist(playlist);
-            musicPlayer.setActiveSong({ song: songs[0], index: 0 });
-        }
-    };
 
     if (loading) return <MainLoadingSkeleton/>;
     if (error || !artist) return (
@@ -144,8 +157,8 @@ export default function ArtistProfilePage() {
 
             <div className={styles['profile__section']}>
                 <div className={styles['profile__actions']}>
-                    <motion.button type="button" className={styles['profile__playButton']} onClick={playArtist}
-                        disabled={!songs.length} whileTap={reduceMotion ? undefined : { scale: 0.96 }}>
+                    <motion.button type="button" className={styles['profile__playButton']} onClick={togglePlay}
+                        disabled={!popularPlaylist?.songs.length} whileTap={reduceMotion ? undefined : { scale: 0.96 }}>
                         {isPlaying ? <Pause size={23} fill="currentColor"/> : <Play size={23} fill="currentColor"/>}
                         {isPlaying ? 'Pause' : 'Play'}
                     </motion.button>
@@ -189,11 +202,13 @@ export default function ArtistProfilePage() {
                         <div className={styles['songs__list']}>
                             <div className={styles['songs__header']}><span>#</span><span>Title</span><span>Duration</span></div>
                             <div className={styles['songs__plate']}>
-                                {visibleSongs.map((song, index) => (
-                                    <div key={song._id} className={styles['songs__row']}>
-                                        <Song song={song} index={index} cover/>
-                                    </div>
-                                ))}
+                                {visibleSongs.map((song, index) => <ArtistSongRow
+                                    key={song._id}
+                                    song={song}
+                                    index={index}
+                                    queue={popularPlaylist}
+                                    artist={artist}
+                                />)}
                             </div>
                             {songs.length > 5 && <button type="button" className={styles['songs__moreButton']} onClick={() => setIsExpanded(value => !value)} aria-expanded={isExpanded}>
                                 {isExpanded ? <>Show less <ChevronUp size={16}/></> : <>Show all {songs.length} tracks <ChevronDown size={16}/></>}
